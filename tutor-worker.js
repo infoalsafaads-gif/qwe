@@ -24,6 +24,17 @@ async function loadModel() {
   });
 }
 
+const skills = [
+  /ضدّ|عكس|متضاد/,
+  /مرادف|معنىً قريبًا/,
+  /جمع كلمة|مفرد كلمة/,
+  /المدّ|حرف مدّ/,
+  /همزة/,
+  /الجذر/,
+  /التشبيه|المشبّه/,
+  /ما إعراب|علامة رفع/
+];
+
 async function matchQuestion({ item, selected, candidates }) {
   const query = `query: ${item.prompt} ${item.explanation} اختيار الطالبة: ${selected}`;
   const passages = candidates.map(candidate =>
@@ -33,10 +44,13 @@ async function matchQuestion({ item, selected, candidates }) {
     pooling: "mean",
     normalize: true
   })).tolist();
+  const skill = skills.find(pattern => pattern.test(item.prompt));
   let bestIndex = 0;
   let bestScore = -Infinity;
   for (const [index, example] of examples.entries()) {
-    const score = example.reduce((sum, value, dimension) => sum + value * question[dimension], 0);
+    // Prefer the same named skill when the question explicitly identifies one.
+    const similarity = example.reduce((sum, value, dimension) => sum + value * question[dimension], 0);
+    const score = similarity + (skill?.test(candidates[index].prompt) ? 0.15 : 0);
     if (score > bestScore) {
       bestScore = score;
       bestIndex = index;
