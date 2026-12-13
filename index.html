@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#471b2b">
+  <meta name="description" content="احتفال تفاعلي باليوم العالمي للغة العربية في مدرسة زيتا الثانوية للبنات.">
+  <title>اليوم العالمي للغة العربية | مدرسة زيتا الثانوية للبنات</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="activities.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body id="home">
+  <a class="skip-link" href="#activities-title">انتقلي إلى الأنشطة</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="مدرسة زيتا الثانوية للبنات، الرئيسية">
+        <span class="brand-mark"><span class="icon" aria-hidden="true">auto_stories</span></span>
+        <span class="brand-text">
+          <strong>مدرسة زيتا الثانوية للبنات</strong>
+          <span lang="en" dir="ltr">Zayta Girls Secondary School</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="التنقّل الرئيسي">
+        <a href="#home" aria-current="location">الرئيسية</a>
+        <a href="#activities">الأنشطة</a>
+      </nav>
+      <button type="button" class="projector-button" id="projector" aria-pressed="false">
+        <span class="icon" aria-hidden="true">fullscreen</span>
+        <span id="projector-label">وضع العرض</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="event-title">
+      <div class="hero-picture" aria-hidden="true"></div>
+      <div class="hero-detail" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+      <div class="hero-copy">
+        <p class="event-date"><span class="icon" aria-hidden="true">calendar_today</span> ١٨ ديسمبر من كل عام</p>
+        <h1 id="event-title">اليوم العالمي<br> <em>للغة العربية</em></h1>
+        <p class="hero-intro">نحتفي بلغة الضاد، من جمال حروفها إلى حكايات كلماتها. شاركي زميلاتك في رحلة من التحدّي والاكتشاف.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="#activities" data-start>ابدئي الأنشطة <span class="icon" aria-hidden="true">arrow_back</span></a>
+          <button type="button" class="button button-outline" data-open="about">عن المناسبة</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="activities" id="activities" aria-labelledby="activities-title">
+      <div class="section-heading">
+        <span class="section-mark" aria-hidden="true">✦</span>
+        <div>
+          <h2 id="activities-title" tabindex="-1">محطّات الاحتفال</h2>
+          <p>اختاري نشاطًا وشاركي زميلاتك متعة اكتشاف العربية.</p>
+        </div>
+      </div>
+      <div class="activity-grid">
+        <article class="activity-card quiz-card">
+          <div class="card-top">
+            <span class="card-icon"><span class="icon" aria-hidden="true">quiz</span></span>
+            <span class="activity-meta">مستويان</span>
+          </div>
+          <h3>تحدّي اللغة</h3>
+          <p>اختبري معرفتك بالمفردات والقواعد، وتعرّفي إلى سبب كل إجابة.</p>
+          <button type="button" class="card-link" data-open="quiz" aria-label="ابدئي تحدّي اللغة">ابدئي التحدّي <span class="icon" aria-hidden="true">arrow_back</span></button>
+        </article>
+        <article class="activity-card order-card">
+          <div class="card-top">
+            <span class="card-icon"><span class="icon" aria-hidden="true">sort</span></span>
+            <span class="activity-meta">٤ جمل</span>
+          </div>
+          <h3>رتّبي الكلمات</h3>
+          <p>اجمعي الكلمات المبعثرة بالترتيب المناسب لتصنعي جملة مفيدة.</p>
+          <button type="button" class="card-link" data-open="order" aria-label="ابدئي ترتيب الكلمات">رتّبي الآن <span class="icon" aria-hidden="true">arrow_back</span></button>
+        </article>
+        <article class="activity-card story-card">
+          <div class="card-top">
+            <span class="card-icon"><span class="icon" aria-hidden="true">ink_pen</span></span>
+            <span class="activity-meta">٤ بطاقات</span>
+          </div>
+          <h3>كلمة وحكاية</h3>
+          <p>اكتشفي معنى كلمة عربية، واستخدميها في حكاية قصيرة مع زميلاتك.</p>
+          <button type="button" class="card-link" data-open="story" aria-label="افتحي بطاقات كلمة وحكاية">اكتشفي الكلمات <span class="icon" aria-hidden="true">arrow_back</span></button>
+        </article>
+      </div>
+      <noscript><p class="notice">فعّلي جافاسكربت في المتصفّح لتشغيل الأنشطة التفاعلية.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><span class="icon" aria-hidden="true">auto_stories</span> مدرسة زيتا الثانوية للبنات</p>
+      <p>تصميم وتطوير <strong>لينا أبو صفا</strong> <span class="credit-en" lang="en" dir="ltr">Lina Abu Safa</span></p>
+    </div>
+  </footer>
+
+  <dialog id="activity-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading">
+      <p><span class="dialog-mark" aria-hidden="true">✦</span><span id="dialog-title"></span></p>
+      <form method="dialog"><button type="submit" class="icon-button" aria-label="إغلاق"><span class="icon" aria-hidden="true">close</span></button></form>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+  </dialog>
+</body>
+</html>
