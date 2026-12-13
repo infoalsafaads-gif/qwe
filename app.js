@@ -337,6 +337,7 @@ for (const button of document.querySelectorAll("[data-open]")) {
     opener = button;
     const isActivity = button.dataset.open !== "about";
     dialog.classList.toggle("activity-screen", isActivity);
+    dialog.querySelector(".icon-button").setAttribute("aria-label", isActivity ? "إغلاق الفعالية" : "إغلاق");
     beginActivity(button.dataset.open);
     dialog.showModal();
     if (isActivity && document.fullscreenEnabled && !document.fullscreenElement) {
