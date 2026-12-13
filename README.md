@@ -16,6 +16,6 @@ The QWE classroom sequence is **Question → Work with words → Explore**. Star
 
 To run locally, open `index.html` or serve the repository with `python3 -m http.server 3000`. GitHub Pages serves the root of the **gh-pages** branch. After changing **main**, publish the same revision with `git push origin main:gh-pages`.
 
-Edit the question bank in `quiz.js` and the other activities in `activities.js`. The manuscript artwork was generated for this website and serves as decoration. The self-hosted fonts are distributed with their licenses in `assets/`.
+Edit the question bank in `quiz.js` and the other activities in `activities.js`. The self-hosted fonts are distributed with their licenses in `assets/`.
 
-The Palestinian emblem is from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Palestine.svg).
+The Arabic calligraphy photo is from [Mstaml](https://www.mstaml.com/post?id=268954&type=10). The Palestinian emblem is from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Palestine.svg).
