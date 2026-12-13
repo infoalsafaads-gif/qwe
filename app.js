@@ -164,12 +164,19 @@ function setFeedback(message, correct) {
 }
 
 function showOrder() {
+  const item = sentences[session.index];
+  const bank = shuffle(item.words.map((_, index) => index));
+  if (item.orders.some(order => order.every((word, index) => word === bank[index]))) {
+    bank.unshift(bank.pop());
+  }
+  session.wordBank = bank;
   session.words = [];
   session.solved = false;
   showScene(`<div class="quiz-context">${soundControl()}</div>
     ${progress("الجملة", session.index, sentences.length)}
     ${heading("كوّني جملة مفيدة")}
     <p class="instruction">اختاري الكلمات بالترتيب. اضغطي على كلمة في جملتك لإعادتها إلى المجموعة.</p>
+    ${item.beginning ? `<p class="instruction">ابدئي بـ «${item.beginning}».</p>` : ""}
     <span class="group-label" id="sentence-label">جملتكِ</span>
     <div class="words sentence" role="group" aria-labelledby="sentence-label"></div>
     <span class="group-label" id="bank-label">الكلمات المتاحة</span>
@@ -185,7 +192,7 @@ function showOrder() {
 
 function updateWords() {
   const item = sentences[session.index];
-  const available = item.words.map((_, index) => index).filter(index => !session.words.includes(index));
+  const available = session.wordBank.filter(index => !session.words.includes(index));
   const sentence = body.querySelector(".sentence");
   const bank = body.querySelector(".bank");
   sentence.innerHTML = session.words.length
@@ -236,7 +243,7 @@ function showStory() {
   const item = stories[session.index];
   showScene(`${progress("البطاقة", session.index, stories.length)}
     <div class="word-card">${heading(item.word)}</div>
-    <p class="instruction">خمّني معنى الكلمة مع زميلاتك، ثمّ اكشفن المعنى وابدأن الحكاية.</p>
+    <p class="instruction">ما معنى هذه الكلمة؟ خمّني معناها مع زميلاتك، ثمّ اكشفن المعنى وابدأن الحكاية.</p>
     <div class="reveal-content" id="word-reveal" hidden>
       <p><strong>المعنى</strong> · ${item.meaning}</p>
       <p><strong>دوركنّ</strong> · ${item.prompt}</p>
@@ -267,8 +274,8 @@ function showAbout() {
 
 function showSummary() {
   const message = {
-    order: "أكملتِ ترتيب الجمل الأربع. اقترحن جملةً جديدةً واطلبن من مجموعة أخرى ترتيب كلماتها.",
-    story: "أنهيتِ البطاقات الأربع. اخترن كلمةً من حكاياتكنّ واصنعن لها بطاقة جديدة."
+    order: `أكملتِ ترتيب ${number.format(sentences.length)} جملةً. اقترحن جملةً جديدةً واطلبن من مجموعة أخرى ترتيب كلماتها.`,
+    story: `أنهيتِ ${number.format(stories.length)} بطاقةً. اخترن كلمةً من حكاياتكنّ واصنعن لها بطاقة جديدة.`
   };
   showScene(`${heading("أحسنتِ، اكتمل النشاط!")}
     <p>${message[session.activity]}</p>
