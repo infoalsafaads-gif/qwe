@@ -14,6 +14,7 @@ const titles = {
 
 let session;
 let opener;
+let activityOwnsFullscreen = false;
 const roundSize = 12;
 const levelNames = { mixed: "متدرّج", intro: quizLevels.intro.title, advanced: quizLevels.advanced.title };
 
@@ -270,7 +271,7 @@ function showAbout() {
   showScene(`<div class="about">
     ${heading("لماذا نحتفل في ١٨ ديسمبر؟")}
     <p>في ١٨ ديسمبر ١٩٧٣ اعتمدت الجمعية العامة للأمم المتحدة العربية لغةً رسميةً ولغةَ عملٍ في الجمعية العامة ولجانها الرئيسية. ويُحتفى باللغة العربية عالميًا في هذا اليوم من كل عام.</p>
-    <p>في مدرسة زيتا الثانوية للبنات نحتفي بالعربية من خلال أسئلةٍ وألعاب كلماتٍ وحكاياتٍ نؤلّفها معًا.</p>
+    <p>في مدرسة بنان الثانوية نحتفي بالعربية من خلال أسئلةٍ وألعاب كلماتٍ وحكاياتٍ نؤلّفها معًا.</p>
     <p><a href="https://www.unesco.org/en/days/arabic-language" target="_blank" rel="noopener noreferrer">اليوم العالمي للغة العربية لدى اليونسكو (نافذة جديدة)</a></p>
     <div class="dialog-actions">${control("انتقلي إلى الأنشطة", "activities")}</div>
   </div>`);
@@ -334,13 +335,30 @@ function jumpToActivities() {
 for (const button of document.querySelectorAll("[data-open]")) {
   button.addEventListener("click", () => {
     opener = button;
+    const isActivity = button.dataset.open !== "about";
+    dialog.classList.toggle("activity-screen", isActivity);
     beginActivity(button.dataset.open);
     dialog.showModal();
+    if (isActivity && document.fullscreenEnabled && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        if (dialog.open && dialog.classList.contains("activity-screen")) {
+          activityOwnsFullscreen = true;
+        } else if (document.fullscreenElement === document.documentElement) {
+          return document.exitFullscreen();
+        }
+      }).catch(() => {
+        // The activity still covers the browser viewport when fullscreen is blocked.
+      });
+    }
     body.querySelector("#scene-heading").focus({ preventScroll: true });
   });
 }
 
 dialog.addEventListener("close", () => {
+  if (activityOwnsFullscreen && document.fullscreenElement === document.documentElement) {
+    void document.exitFullscreen().catch(() => {});
+  }
+  activityOwnsFullscreen = false;
   opener?.focus({ preventScroll: true });
   opener = null;
 });
@@ -422,5 +440,8 @@ projector.addEventListener("click", async () => {
 });
 
 document.addEventListener("fullscreenchange", () => {
-  if (!document.fullscreenElement) setProjector(false);
+  if (!document.fullscreenElement) {
+    activityOwnsFullscreen = false;
+    setProjector(false);
+  }
 });
