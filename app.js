@@ -14,6 +14,8 @@ const titles = {
 
 let session;
 let opener;
+const roundSize = 12;
+const levelNames = { mixed: "متدرّج", intro: quizLevels.intro.title, advanced: quizLevels.advanced.title };
 
 function progress(label, index, total) {
   const description = `${label} ${number.format(index + 1)} من ${number.format(total)}`;
@@ -38,42 +40,103 @@ function showScene(markup) {
   if (dialog.open) body.querySelector("#scene-heading").focus({ preventScroll: true });
 }
 
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const random = Math.floor(Math.random() * (index + 1));
+    [result[index], result[random]] = [result[random], result[index]];
+  }
+  return result;
+}
+
+function remaining(level) {
+  return quizLevels[level].items.filter(item => !session.seen.has(item));
+}
+
+function beginRound(level = session.level) {
+  const intro = level === "advanced" ? [] : shuffle(remaining("intro"));
+  const advanced = level === "intro" ? [] : shuffle(remaining("advanced"));
+  const round = [];
+  while (round.length < roundSize && (intro.length || advanced.length)) {
+    if (intro.length) round.push(intro.pop());
+    if (round.length < roundSize && advanced.length) round.push(advanced.pop());
+  }
+  session.level = level;
+  session.round = round.map(item => ({ item, options: shuffle(item.options) }));
+  session.index = 0;
+  session.score = 0;
+  session.answered = false;
+  session.roundFinished = false;
+  showQuestion();
+}
+
 function showLevels() {
+  const intro = remaining("intro").length;
+  const advanced = remaining("advanced").length;
+  const options = [
+    ["mixed", "أسئلة تمهيدية ومتقدّمة", intro + advanced],
+    ["intro", "مفردات وإملاء وقراءة", intro],
+    ["advanced", "اشتقاق ونحو وبلاغة", advanced]
+  ];
   showScene(`${heading("اختاري مستوى التحدّي")}
-    <p class="instruction">تناقشن في الإجابة قبل اختيارها، ثمّ اقرأن تفسيرها معًا.</p>
     <div class="choice-list">
-      <button type="button" class="choice" data-level="intro">المستوى التمهيدي<small>مفردات، إملاء، ومعلومات عن المناسبة</small></button>
-      <button type="button" class="choice" data-level="advanced">المستوى المتقدّم<small>اشتقاق، نحو، وبلاغة</small></button>
-    </div>`);
+      ${options.map(([level, description, available]) => `<button type="button" class="choice" data-level="${level}" ${available ? "" : "disabled"}>${levelNames[level]}<small>${description} · ${number.format(available)} متبقّية</small></button>`).join("")}
+    </div>
+    <div class="dialog-actions">${control("عودة", "return-to-quiz", "secondary")}</div>`);
+}
+
+function soundControl() {
+  return `<button type="button" class="sound-control" data-action="sound" aria-label="صوت الاحتفال" aria-pressed="${quizExtras.soundEnabled()}">${quizExtras.soundLabel()}</button>`;
 }
 
 function showQuestion() {
-  const { items, title } = quizLevels[session.level];
-  const item = items[session.index];
-  showScene(`${progress("السؤال", session.index, items.length)}
+  const { item, options } = session.round[session.index];
+  const last = session.index === session.round.length - 1;
+  showScene(`<div class="quiz-context">
+      <span class="quiz-category">${item.category}</span>
+      <span class="quiz-round">الجولة ${number.format(session.roundNumber)} · ${levelNames[session.level]}</span>
+      ${soundControl()}
+    </div>
+    ${progress("السؤال", session.index, session.round.length)}
     ${heading(item.prompt)}
-    <p class="instruction">${title} · اختاري إجابة واحدة.</p>
     <div class="choice-list" role="group" aria-labelledby="scene-heading">
-      ${item.options.map((option, index) => `<button type="button" class="choice" data-answer="${index}">${option}</button>`).join("")}
+      ${options.map((option, index) => `<button type="button" class="choice" data-answer="${index}">${option}</button>`).join("")}
     </div>
     <p class="feedback" role="status"></p>
-    <div class="dialog-actions" hidden>
-      ${control(session.index === items.length - 1 ? "شاهدي النتيجة" : "السؤال التالي", "next")}
-    </div>`);
+    <div class="dialog-actions quiz-next" hidden>
+      ${control(last ? "شاهدي النتيجة" : "السؤال التالي", "next")}
+    </div>
+    ${session.index === 0 ? `<div class="dialog-actions" id="quiz-level-control">${control("اختاري المستوى", "levels", "secondary")}</div>` : ""}
+    <details class="tutor" hidden>
+      <summary>المساعدة بالذكاء الاصطناعي</summary>
+      <p class="tutor-note">يعمل المساعد على جهازكِ. عند أول استخدام ينزّل المتصفّح النموذج (نحو ١٥٠ ميغابايت). يبحث المساعد في الأسئلة المراجَعة عن أمثلة مرتبطة بإجابتكِ.</p>
+      <div class="dialog-actions">
+        ${control("راجعي الإجابة", "ai-explain", "secondary")}
+        ${control("مثال مشابه", "ai-example", "secondary")}
+        ${control("إيقاف", "ai-cancel", "secondary", "hidden")}
+      </div>
+      <p class="tutor-output" role="status"></p>
+    </details>`);
 }
 
 function answerQuestion(selected) {
   if (session.answered) return;
   session.answered = true;
-  const item = quizLevels[session.level].items[session.index];
-  const correct = selected === item.answer;
-  if (correct) session.score += 1;
+  const { item, options } = session.round[session.index];
+  const chosen = options[selected];
+  const correct = chosen === item.answer;
+  session.selected = chosen;
+  session.seen.add(item);
+  if (correct) {
+    session.score += 1;
+    session.totalCorrect += 1;
+  }
 
   for (const button of body.querySelectorAll("[data-answer]")) {
     button.setAttribute("aria-disabled", "true");
     const index = Number(button.dataset.answer);
-    if (index === item.answer || index === selected) {
-      const isAnswer = index === item.answer;
+    const isAnswer = options[index] === item.answer;
+    if (isAnswer || index === selected) {
       button.dataset.state = isAnswer ? "correct" : "incorrect";
       const label = document.createElement("small");
       label.className = "answer-label";
@@ -83,8 +146,26 @@ function answerQuestion(selected) {
     if (index !== selected) button.tabIndex = -1;
   }
 
-  setFeedback(correct ? "أحسنتِ! " + item.explanation : "الإجابة الصحيحة هي «" + item.options[item.answer] + "». " + item.explanation, correct);
-  body.querySelector(".dialog-actions").hidden = false;
+  setFeedback(correct ? "أحسنتِ! " + item.explanation : "الإجابة الصحيحة هي «" + item.answer + "». " + item.explanation, correct);
+  if (correct) quizExtras.celebrate(body.querySelector(".feedback"));
+  body.querySelector(".quiz-next").hidden = false;
+  body.querySelector(".tutor").hidden = false;
+  const levelControl = body.querySelector("#quiz-level-control");
+  if (levelControl) levelControl.hidden = true;
+  body.querySelector(".feedback").scrollIntoView({ block: "nearest" });
+}
+
+function showQuizSummary() {
+  const available = remaining("intro").length + remaining("advanced").length;
+  const total = quizLevels.intro.items.length + quizLevels.advanced.items.length;
+  showScene(`${heading(available ? "أحسنتِ، اكتملت الجولة!" : "أحسنتِ، أكملتِ بنك الأسئلة!")}
+    <p class="score">${number.format(session.score)} من ${number.format(session.round.length)} إجابات صحيحة في هذه الجولة</p>
+    <p>الإجابات الصحيحة في جميع الجولات: ${number.format(session.totalCorrect)} من ${number.format(session.seen.size)}.</p>
+    <p>${available ? `تبقّى ${number.format(available)} من أصل ${number.format(total)} سؤالًا.` : "يمكنكِ البدء من جديد بترتيب مختلف للأسئلة."}</p>
+    <div class="dialog-actions">
+      ${available ? control("تابعي إلى جولة جديدة", "next-round") + control("اختاري المستوى", "levels", "secondary") : control("ابدئي تحدّيًا جديدًا", "restart")}
+      ${control("العودة إلى الأنشطة", "activities", "secondary")}
+    </div>`);
 }
 
 function setFeedback(message, correct) {
@@ -96,7 +177,8 @@ function setFeedback(message, correct) {
 function showOrder() {
   session.words = [];
   session.solved = false;
-  showScene(`${progress("الجملة", session.index, sentences.length)}
+  showScene(`<div class="quiz-context">${soundControl()}</div>
+    ${progress("الجملة", session.index, sentences.length)}
     ${heading("كوّني جملة مفيدة")}
     <p class="instruction">اختاري الكلمات بالترتيب. اضغطي على كلمة في جملتك لإعادتها إلى المجموعة.</p>
     <span class="group-label" id="sentence-label">جملتكِ</span>
@@ -152,6 +234,7 @@ function checkSentence() {
   if (!correct) return;
 
   session.solved = true;
+  quizExtras.celebrate(body.querySelector(".feedback"));
   body.querySelector(".sentence").textContent = order.map(index => item.words[index]).join(" ") + ".";
   body.querySelector('[data-action="check"]').hidden = true;
   body.querySelector('[data-action="clear"]').hidden = true;
@@ -194,36 +277,51 @@ function showAbout() {
 }
 
 function showSummary() {
-  const quiz = session.activity === "quiz";
   const message = {
-    quiz: "جرّبن المستوى الآخر أو انتقلن إلى نشاطٍ جديد.",
     order: "أكملتِ ترتيب الجمل الأربع. اقترحن جملةً جديدةً واطلبن من مجموعة أخرى ترتيب كلماتها.",
     story: "أنهيتِ البطاقات الأربع. اخترن كلمةً من حكاياتكنّ واصنعن لها بطاقة جديدة."
   };
   showScene(`${heading("أحسنتِ، اكتمل النشاط!")}
-    ${quiz ? `<p class="score">${number.format(session.score)} من ${number.format(quizLevels[session.level].items.length)} إجابات صحيحة</p>` : ""}
     <p>${message[session.activity]}</p>
     <div class="dialog-actions">
       ${control("العودة إلى الأنشطة", "activities")}
-      ${control(quiz ? "اختاري المستوى" : "ابدئي من جديد", "restart", "secondary")}
+      ${control("ابدئي من جديد", "restart", "secondary")}
     </div>`);
 }
 
-function start(activity) {
-  session = { activity, index: 0, score: 0, answered: false };
-  ({ quiz: showLevels, order: showOrder, story: showStory, about: showAbout })[activity]();
+function beginActivity(activity) {
+  dialogTitle.textContent = titles[activity];
+  session = { activity, index: 0 };
+  if (activity === "quiz") {
+    Object.assign(session, { level: "mixed", roundNumber: 1, seen: new Set(), totalCorrect: 0 });
+    beginRound();
+  } else {
+    ({ order: showOrder, story: showStory, about: showAbout })[activity]();
+  }
 }
 
 function advance() {
   const { activity } = session;
-  const total = { quiz: quizLevels[session.level]?.items.length, order: sentences.length, story: stories.length };
   session.index += 1;
-  session.answered = false;
-  if (session.index === total[activity]) {
-    showSummary();
+  if (activity === "quiz") {
+    session.answered = false;
+    if (session.index === session.round.length) {
+      session.roundFinished = true;
+      showQuizSummary();
+    } else {
+      showQuestion();
+    }
   } else {
-    ({ quiz: showQuestion, order: showOrder, story: showStory })[activity]();
+    const list = activity === "order" ? sentences : stories;
+    if (session.index === list.length) showSummary();
+    else (activity === "order" ? showOrder : showStory)();
   }
+}
+
+function continueQuiz(level) {
+  if (session.roundFinished) session.roundNumber += 1;
+  if (level !== "mixed" && !remaining(level).length) level = "mixed";
+  beginRound(level);
 }
 
 function jumpToActivities() {
@@ -236,7 +334,7 @@ function jumpToActivities() {
 for (const button of document.querySelectorAll("[data-open]")) {
   button.addEventListener("click", () => {
     opener = button;
-    start(button.dataset.open);
+    beginActivity(button.dataset.open);
     dialog.showModal();
     body.querySelector("#scene-heading").focus({ preventScroll: true });
   });
@@ -252,8 +350,7 @@ body.addEventListener("click", event => {
   if (!button) return;
   const { action, level, answer, add, remove } = button.dataset;
   if (level) {
-    session.level = level;
-    showQuestion();
+    continueQuiz(level);
   } else if (answer !== undefined) {
     answerQuestion(Number(answer));
   } else if (add !== undefined || remove !== undefined) {
@@ -269,8 +366,22 @@ body.addEventListener("click", event => {
     revealWord(button);
   } else if (action === "next") {
     advance();
+  } else if (action === "levels") {
+    showLevels();
+  } else if (action === "return-to-quiz") {
+    if (session.roundFinished) showQuizSummary();
+    else showQuestion();
+  } else if (action === "next-round") {
+    continueQuiz(session.level);
+  } else if (action === "sound") {
+    quizExtras.toggleSound(button);
+  } else if (action === "ai-cancel") {
+    quizExtras.cancelTutor(body.querySelector(".tutor"));
+  } else if (action === "ai-explain" || action === "ai-example") {
+    const { item } = session.round[session.index];
+    quizExtras.askTutor(body.querySelector(".tutor"), item, session.selected, action === "ai-example");
   } else if (action === "restart") {
-    start(session.activity);
+    beginActivity(session.activity);
   } else if (action === "activities") {
     opener = null;
     dialog.close();
@@ -287,10 +398,6 @@ function setNav() {
 }
 
 window.addEventListener("hashchange", setNav);
-document.querySelector("[data-start]").addEventListener("click", event => {
-  event.preventDefault();
-  jumpToActivities();
-});
 setNav();
 
 function setProjector(enabled) {

@@ -7,9 +7,11 @@
   <meta name="description" content="احتفال تفاعلي باليوم العالمي للغة العربية في مدرسة زيتا الثانوية للبنات.">
   <title>اليوم العالمي للغة العربية | مدرسة زيتا الثانوية للبنات</title>
   <link rel="icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="activities.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="activities.js?v=2" defer></script>
+  <script src="quiz.js?v=2" defer></script>
+  <script src="quiz-extras.js?v=2" defer></script>
+  <script src="app.js?v=2" defer></script>
 </head>
 <body id="home">
   <a class="skip-link" href="#activities-title">انتقلي إلى الأنشطة</a>
@@ -42,7 +44,7 @@
         <h1 id="event-title">اليوم العالمي<br> <em>للغة العربية</em></h1>
         <p class="hero-intro">نحتفي بلغة الضاد، من جمال حروفها إلى حكايات كلماتها. شاركي زميلاتك في رحلة من التحدّي والاكتشاف.</p>
         <div class="hero-actions">
-          <a class="button button-gold" href="#activities" data-start>ابدئي الأنشطة <span class="icon" aria-hidden="true">arrow_back</span></a>
+          <button type="button" class="button button-gold" data-open="quiz">ابدئي التحدّي <span class="icon" aria-hidden="true">arrow_back</span></button>
           <button type="button" class="button button-outline" data-open="about">عن المناسبة</button>
         </div>
       </div>
@@ -60,10 +62,10 @@
         <article class="activity-card quiz-card">
           <div class="card-top">
             <span class="card-icon"><span class="icon" aria-hidden="true">quiz</span></span>
-            <span class="activity-meta">مستويان</span>
+            <span class="activity-meta">٨٠ سؤالًا</span>
           </div>
           <h3>تحدّي اللغة</h3>
-          <p>اختبري معرفتك بالمفردات والقواعد، وتعرّفي إلى سبب كل إجابة.</p>
+          <p>اختبري معرفتك بالمفردات والقواعد في جولاتٍ متتابعة تناسب مستويين.</p>
           <button type="button" class="card-link" data-open="quiz" aria-label="ابدئي تحدّي اللغة">ابدئي التحدّي <span class="icon" aria-hidden="true">arrow_back</span></button>
         </article>
         <article class="activity-card order-card">
@@ -92,6 +94,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p><span class="icon" aria-hidden="true">auto_stories</span> مدرسة زيتا الثانوية للبنات</p>
+      <p class="supervisor">بإشراف المديرة <strong>أسماء أبو صفا</strong></p>
       <p>تصميم وتطوير <strong>لينا أبو صفا</strong> <span class="credit-en" lang="en" dir="ltr">Lina Abu Safa</span></p>
     </div>
   </footer>
