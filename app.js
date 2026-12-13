@@ -107,17 +107,7 @@ function showQuestion() {
     <div class="dialog-actions quiz-next" hidden>
       ${control(last ? "شاهدي النتيجة" : "السؤال التالي", "next")}
     </div>
-    ${session.index === 0 ? `<div class="dialog-actions" id="quiz-level-control">${control("اختاري المستوى", "levels", "secondary")}</div>` : ""}
-    <details class="tutor" hidden>
-      <summary>المساعدة بالذكاء الاصطناعي</summary>
-      <p class="tutor-note">يعمل المساعد على جهازكِ. عند أول استخدام ينزّل المتصفّح النموذج (نحو ١٥٠ ميغابايت). يبحث المساعد في الأسئلة المراجَعة عن أمثلة مرتبطة بإجابتكِ.</p>
-      <div class="dialog-actions">
-        ${control("راجعي الإجابة", "ai-explain", "secondary")}
-        ${control("مثال مشابه", "ai-example", "secondary")}
-        ${control("إيقاف", "ai-cancel", "secondary", "hidden")}
-      </div>
-      <p class="tutor-output" role="status"></p>
-    </details>`);
+    ${session.index === 0 ? `<div class="dialog-actions" id="quiz-level-control">${control("اختاري المستوى", "levels", "secondary")}</div>` : ""}`);
 }
 
 function answerQuestion(selected) {
@@ -126,7 +116,6 @@ function answerQuestion(selected) {
   const { item, options } = session.round[session.index];
   const chosen = options[selected];
   const correct = chosen === item.answer;
-  session.selected = chosen;
   session.seen.add(item);
   if (correct) {
     session.score += 1;
@@ -150,7 +139,6 @@ function answerQuestion(selected) {
   setFeedback(correct ? "أحسنتِ! " + item.explanation : "الإجابة الصحيحة هي «" + item.answer + "». " + item.explanation, correct);
   if (correct) quizExtras.celebrate(body.querySelector(".feedback"));
   body.querySelector(".quiz-next").hidden = false;
-  body.querySelector(".tutor").hidden = false;
   const levelControl = body.querySelector("#quiz-level-control");
   if (levelControl) levelControl.hidden = true;
   body.querySelector(".feedback").scrollIntoView({ block: "nearest" });
@@ -271,7 +259,7 @@ function showAbout() {
   showScene(`<div class="about">
     ${heading("لماذا نحتفل في ١٨ ديسمبر؟")}
     <p>في ١٨ ديسمبر ١٩٧٣ اعتمدت الجمعية العامة للأمم المتحدة العربية لغةً رسميةً ولغةَ عملٍ في الجمعية العامة ولجانها الرئيسية. ويُحتفى باللغة العربية عالميًا في هذا اليوم من كل عام.</p>
-    <p>في مدرسة بنات زيتا الثانويه للبنات نحتفي بالعربية من خلال أسئلةٍ وألعاب كلماتٍ وحكاياتٍ نؤلّفها معًا.</p>
+    <p>في مدرسة بنات زيتا ثانوية نحتفي بالعربية من خلال أسئلةٍ وألعاب كلماتٍ وحكاياتٍ نؤلّفها معًا.</p>
     <p><a href="https://www.unesco.org/en/days/arabic-language" target="_blank" rel="noopener noreferrer">اليوم العالمي للغة العربية لدى اليونسكو (نافذة جديدة)</a></p>
     <div class="dialog-actions">${control("انتقلي إلى الأنشطة", "activities")}</div>
   </div>`);
@@ -394,11 +382,6 @@ body.addEventListener("click", event => {
     continueQuiz(session.level);
   } else if (action === "sound") {
     quizExtras.toggleSound(button);
-  } else if (action === "ai-cancel") {
-    quizExtras.cancelTutor(body.querySelector(".tutor"));
-  } else if (action === "ai-explain" || action === "ai-example") {
-    const { item } = session.round[session.index];
-    quizExtras.askTutor(body.querySelector(".tutor"), item, session.selected, action === "ai-example");
   } else if (action === "restart") {
     beginActivity(session.activity);
   } else if (action === "activities") {
@@ -446,3 +429,9 @@ document.addEventListener("fullscreenchange", () => {
     setProjector(false);
   }
 });
+
+const welcome = document.querySelector("#welcome");
+if (typeof welcome.showModal === "function") {
+  welcome.addEventListener("close", jumpToActivities, { once: true });
+  welcome.showModal();
+}
